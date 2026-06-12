@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+} from "recharts";
 
 export default function Dashboard() {
   const [dashboard, setDashboard] = useState({});
@@ -76,6 +84,22 @@ export default function Dashboard() {
 
   const totalInvestment = investments.reduce((sum, item) => sum + Number(item.amount || 0), 0) || 0;
   const estimatedROI = Math.floor(totalInvestment * 0.02);
+  
+  // Chart Data
+  const chartData = [
+    { name: "Investment", amount: totalInvestment },
+    { name: "ROI", amount: dashboard.totalROI || estimatedROI },
+  ];
+
+  const roiHistory = [
+    { date: "12-06-2026", investment: totalInvestment, roi: estimatedROI },
+    { date: "13-06-2026", investment: totalInvestment, roi: estimatedROI },
+  ];
+
+  const referralIncomeHistory = [
+    { user: "Test User", income: 500 },
+    { user: "User 2", income: 1000 },
+  ];
 
   return (
     <div style={{
@@ -119,6 +143,56 @@ export default function Dashboard() {
         <input type="number" placeholder="Enter Amount (₹)" value={amount} onChange={(e) => setAmount(e.target.value)} 
                style={{ padding: "15px 20px", width: "60%", borderRadius: "15px", border: "1px solid rgba(255,255,255,0.1)", background: "rgba(255,255,255,0.05)", color: "white", fontSize: "1rem" }} />
         <button onClick={addInvestment} style={{ padding: "15px 30px", borderRadius: "15px", marginLeft: "10px", background: "#06b6d4", border: "none", color: "white", fontWeight: "bold", cursor: "pointer" }}>Invest Now</button>
+      </div>
+
+      {/* Investment Analytics Chart */}
+      <div
+        style={{
+          background: "rgba(255,255,255,0.05)",
+          padding: "20px",
+          borderRadius: "20px",
+          marginBottom: "30px",
+        }}
+      >
+        <h2>Investment Analytics</h2>
+        <ResponsiveContainer width="100%" height={300}>
+          <BarChart data={chartData}>
+            <XAxis dataKey="name" />
+            <YAxis />
+            <Tooltip />
+            <Bar dataKey="amount" fill="#06b6d4" />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      {/* ROI History */}
+      <div style={{ background: "rgba(255,255,255,0.05)", padding: "20px", borderRadius: "20px", marginBottom: "30px" }}>
+        <h2>ROI History</h2>
+        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "center" }}>
+          <thead>
+            <tr><th>Date</th><th>Investment</th><th>Daily ROI</th></tr>
+          </thead>
+          <tbody>
+            {roiHistory.map((item, index) => (
+              <tr key={index}><td>{item.date}</td><td>₹{item.investment}</td><td>₹{item.roi}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Referral Income History */}
+      <div style={{ background: "rgba(255,255,255,0.05)", padding: "20px", borderRadius: "20px", marginBottom: "30px" }}>
+        <h2>Referral Income History</h2>
+        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "center" }}>
+          <thead>
+            <tr><th>Referral User</th><th>Income Earned</th></tr>
+          </thead>
+          <tbody>
+            {referralIncomeHistory.map((item, index) => (
+              <tr key={index}><td>{item.user}</td><td>₹{item.income}</td></tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
